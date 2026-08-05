@@ -41,6 +41,8 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    RudawRegular: require('../assets/fonts/Rudaw-Regular.ttf'),
+    RudawBold: require('../assets/fonts/Rudaw-Bold.ttf'),
   });
   const [showIntro, setShowIntro] = useState(true);
 

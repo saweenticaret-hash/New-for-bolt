@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -48,18 +48,12 @@ export function AnimatedIntro({ onFinished }: AnimatedIntroProps) {
     );
     kurdishOpacity.value = withDelay(
       650,
-      withSequence(
-        withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }),
-        withDelay(480, withTiming(0, { duration: 340, easing: Easing.in(Easing.cubic) })),
-      ),
+      withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }),
     );
     kurdishY.value = withDelay(650, withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }));
     arabicOpacity.value = withDelay(
       1740,
-      withSequence(
-        withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }),
-        withDelay(480, withTiming(0, { duration: 340, easing: Easing.in(Easing.cubic) })),
-      ),
+      withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }),
     );
     arabicY.value = withDelay(1740, withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }));
     englishOpacity.value = withDelay(2830, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
@@ -195,26 +189,23 @@ const styles = StyleSheet.create({
   copy: {
     alignItems: 'center',
     marginTop: 26,
+    gap: 6,
   },
   title: {
-    position: 'absolute',
     width: 330,
     color: '#FFFFFF',
     fontSize: 27,
     lineHeight: 38,
     textAlign: 'center',
-    top: 0,
   },
   kurdishTitle: {
-    fontSize: 25,
-    fontFamily: Platform.select({ android: 'sans-serif', ios: 'System', default: undefined }),
-    fontWeight: '600',
+    fontFamily: 'RudawBold',
+    fontSize: 26,
     writingDirection: 'rtl',
   },
   arabicTitle: {
+    fontFamily: 'RudawRegular',
     fontSize: 28,
-    fontFamily: Platform.select({ android: 'sans-serif', ios: 'System', default: undefined }),
-    fontWeight: '600',
     writingDirection: 'rtl',
   },
   englishTitle: {
