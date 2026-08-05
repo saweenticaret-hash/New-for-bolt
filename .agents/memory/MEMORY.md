@@ -1,2 +1,3 @@
 - [Strict UI typechecking](strict-ui-typecheck.md) — Radix Slot wrappers need explicit typing when strict React event-handler types are enabled.
 - [Expo Android tab icons](expo-android-tabs.md) — use local SVG icons on Android/Expo Go; icon fonts can render as empty containers.
+- [Animated splash handoff](animated-splash-handoff.md) — keep the native splash static and centered, then animate the branded intro in-app.

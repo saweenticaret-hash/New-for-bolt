@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -14,6 +14,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { AnimatedIntro } from '@/components/AnimatedIntro';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,6 +42,11 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+  const [showIntro, setShowIntro] = useState(true);
+
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -58,6 +64,7 @@ export default function RootLayout() {
             <KeyboardProvider>
               <AppProvider>
                 <RootLayoutNav />
+                {showIntro ? <AnimatedIntro onFinished={finishIntro} /> : null}
               </AppProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>
