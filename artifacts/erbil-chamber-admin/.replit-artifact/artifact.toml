@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/erbil-chamber-admin/"
+title = "Erbil Chamber Admin"
+description = "A secure operations dashboard for Erbil Chamber staff to monitor the business ecosystem and manage members, companies, market prices, news, events, investments, and business requests."
+version = "1.0.0"
+id = "artifacts/erbil-chamber-admin"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/erbil-chamber-admin/" ]
+localPort = 21135
+
+[services.development]
+run = "pnpm --filter @workspace/erbil-chamber-admin run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/erbil-chamber-admin", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/erbil-chamber-admin/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21135"
+BASE_PATH = "/erbil-chamber-admin/"

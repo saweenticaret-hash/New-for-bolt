@@ -1,0 +1,1 @@
+- [Strict UI typechecking](strict-ui-typecheck.md) — Radix Slot wrappers need explicit typing when strict React event-handler types are enabled.
