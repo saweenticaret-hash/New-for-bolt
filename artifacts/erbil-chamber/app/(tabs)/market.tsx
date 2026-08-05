@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@/components/Icon';
 import { MarketPriceCard } from '@/components/MarketPriceCard';
 import { SectionHeader } from '@/components/SectionHeader';
 import { marketPrices } from '@/data/mockData';
