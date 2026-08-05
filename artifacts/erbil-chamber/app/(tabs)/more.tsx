@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, Vi
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useApp } from '@/context/AppContext';
 import { CURRENT_MEMBER } from '@/data/mockData';
@@ -169,7 +170,14 @@ export default function MoreScreen() {
 
       {/* Chamber Info */}
       <View style={[styles.chamberInfo, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-        <Text style={[styles.chamberName, { color: colors.primary }]}>Erbil Chamber of Commerce & Industry</Text>
+        <View style={styles.chamberLogoRow}>
+          <Image
+            source={require('@/assets/images/chamber-seal.png')}
+            style={styles.chamberLogo}
+            resizeMode="contain"
+          />
+          <Text style={[styles.chamberName, { color: colors.primary }]}>Erbil Chamber of Commerce & Industry</Text>
+        </View>
         <Text style={[styles.chamberAddress, { color: colors.mutedForeground }]}>
           Ibrahim Khalil Street, Erbil, Kurdistan Region, Iraq
         </Text>
@@ -332,6 +340,15 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 6,
     marginBottom: 8,
+  },
+  chamberLogoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  chamberLogo: {
+    width: 48,
+    height: 48,
   },
   chamberName: { fontSize: 14, fontFamily: 'Inter_700Bold' },
   chamberAddress: { fontSize: 12, fontFamily: 'Inter_400Regular', lineHeight: 17 },

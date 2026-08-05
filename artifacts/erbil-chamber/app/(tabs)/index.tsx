@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import {
-  Animated, Platform, Pressable, RefreshControl, ScrollView,
+  Animated, Image, Platform, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
 import { useColors } from '@/hooks/useColors';
@@ -67,9 +67,16 @@ export default function HomeScreen() {
       {/* Fixed Header */}
       <Animated.View style={[styles.header, { paddingTop: topPad + 10, backgroundColor: headerBg }]}>
         <View style={styles.headerContent}>
-          <View>
-            <Text style={[styles.greeting, { color: colors.mutedForeground }]}>{getGreeting()}</Text>
-            <Text style={[styles.chamberTitle, { color: colors.primary }]}>Erbil Chamber</Text>
+          <View style={styles.headerBrand}>
+            <Image
+              source={require('@/assets/images/chamber-seal.png')}
+              style={styles.headerLogo}
+              resizeMode="contain"
+            />
+            <View>
+              <Text style={[styles.greeting, { color: colors.mutedForeground }]}>{getGreeting()}</Text>
+              <Text style={[styles.chamberTitle, { color: colors.primary }]}>Erbil Chamber</Text>
+            </View>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity
@@ -107,6 +114,11 @@ export default function HomeScreen() {
             <Text style={styles.heroSub}>10,000+ Verified Members</Text>
           </View>
           <View style={styles.heroRight}>
+            <Image
+              source={require('@/assets/images/chamber-seal.png')}
+              style={styles.heroLogo}
+              resizeMode="contain"
+            />
             <View style={[styles.heroStat, { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
               <Text style={styles.heroStatNum}>15K+</Text>
               <Text style={styles.heroStatLabel}>Companies</Text>
@@ -252,6 +264,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
   },
+  headerBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerLogo: {
+    width: 40,
+    height: 40,
+  },
   greeting: {
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
@@ -322,7 +343,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
   },
-  heroRight: { gap: 8, marginLeft: 12 },
+  heroRight: {
+    gap: 8,
+    marginLeft: 12,
+    alignItems: 'center',
+  },
+  heroLogo: {
+    width: 76,
+    height: 76,
+    marginBottom: 2,
+  },
   heroStat: {
     padding: 10,
     borderRadius: 12,

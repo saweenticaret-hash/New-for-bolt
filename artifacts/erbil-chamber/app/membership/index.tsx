@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -62,9 +62,16 @@ export default function MembershipScreen() {
         <View style={[styles.digitalCard, { backgroundColor: colors.primary }]}>
           {/* Card header */}
           <View style={styles.cardHeader}>
-            <View>
-              <Text style={styles.chamberName}>Erbil Chamber of Commerce</Text>
-              <Text style={styles.chamberSub}>& Industry — Kurdistan Region</Text>
+            <View style={styles.cardHeaderLeft}>
+              <Image
+                source={require('@/assets/images/chamber-seal.png')}
+                style={styles.cardLogo}
+                resizeMode="contain"
+              />
+              <View>
+                <Text style={styles.chamberName}>Erbil Chamber of Commerce</Text>
+                <Text style={styles.chamberSub}>& Industry — Kurdistan Region</Text>
+              </View>
             </View>
             <View style={[styles.goldBadge, { backgroundColor: colors.gold }]}>
               <Ionicons name="star" size={12} color="#fff" />
@@ -216,6 +223,16 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  cardHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  cardLogo: {
+    width: 46,
+    height: 46,
+  },
   chamberName: { color: '#fff', fontSize: 13, fontFamily: 'Inter_700Bold' },
   chamberSub: { color: 'rgba(255,255,255,0.65)', fontSize: 10, fontFamily: 'Inter_400Regular', marginTop: 1 },
   goldBadge: {
