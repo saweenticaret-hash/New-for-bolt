@@ -1,1 +1,2 @@
 - [Strict UI typechecking](strict-ui-typecheck.md) — Radix Slot wrappers need explicit typing when strict React event-handler types are enabled.
+- [Expo Android tab icons](expo-android-tabs.md) — use the Ionicons tab layout on Android; Apple SF Symbols are not reliable in Expo Go.

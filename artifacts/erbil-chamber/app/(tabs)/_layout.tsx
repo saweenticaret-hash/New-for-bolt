@@ -135,7 +135,9 @@ function ClassicTabLayout() {
 }
 
 export default function TabLayout() {
-  if (isLiquidGlassAvailable()) {
+  // NativeTabs uses Apple SF Symbols and is not reliable on Android/Expo Go.
+  // Keep it for iOS liquid-glass devices, and use the Ionicons tab bar everywhere else.
+  if (Platform.OS === 'ios' && isLiquidGlassAvailable()) {
     return <NativeTabLayout />;
   }
   return <ClassicTabLayout />;
