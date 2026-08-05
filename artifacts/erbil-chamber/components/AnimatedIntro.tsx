@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -23,8 +23,12 @@ export function AnimatedIntro({ onFinished }: AnimatedIntroProps) {
   const logoOpacity = useSharedValue(0);
   const ringScale = useSharedValue(0.62);
   const ringOpacity = useSharedValue(0.8);
-  const titleOpacity = useSharedValue(0);
-  const titleY = useSharedValue(20);
+  const kurdishOpacity = useSharedValue(0);
+  const kurdishY = useSharedValue(20);
+  const arabicOpacity = useSharedValue(0);
+  const arabicY = useSharedValue(20);
+  const englishOpacity = useSharedValue(0);
+  const englishY = useSharedValue(20);
   const lineWidth = useSharedValue(0);
   const footerOpacity = useSharedValue(0);
 
@@ -42,15 +46,31 @@ export function AnimatedIntro({ onFinished }: AnimatedIntroProps) {
       500,
       withTiming(0, { duration: 1100, easing: Easing.in(Easing.cubic) }),
     );
-    titleOpacity.value = withDelay(500, withTiming(1, { duration: 520 }));
-    titleY.value = withDelay(500, withTiming(0, { duration: 520, easing: Easing.out(Easing.cubic) }));
+    kurdishOpacity.value = withDelay(
+      650,
+      withSequence(
+        withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }),
+        withDelay(480, withTiming(0, { duration: 340, easing: Easing.in(Easing.cubic) })),
+      ),
+    );
+    kurdishY.value = withDelay(650, withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }));
+    arabicOpacity.value = withDelay(
+      1740,
+      withSequence(
+        withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }),
+        withDelay(480, withTiming(0, { duration: 340, easing: Easing.in(Easing.cubic) })),
+      ),
+    );
+    arabicY.value = withDelay(1740, withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }));
+    englishOpacity.value = withDelay(2830, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
+    englishY.value = withDelay(2830, withTiming(0, { duration: 520, easing: Easing.out(Easing.cubic) }));
     lineWidth.value = withDelay(
-      820,
+      3300,
       withTiming(118, { duration: 520, easing: Easing.out(Easing.cubic) }),
     );
-    footerOpacity.value = withDelay(1150, withTiming(1, { duration: 500 }));
+    footerOpacity.value = withDelay(3650, withTiming(1, { duration: 500 }));
 
-    const timer = setTimeout(onFinished, 2800);
+    const timer = setTimeout(onFinished, 4800);
     return () => clearTimeout(timer);
   }, [
     footerOpacity,
@@ -60,8 +80,12 @@ export function AnimatedIntro({ onFinished }: AnimatedIntroProps) {
     onFinished,
     ringOpacity,
     ringScale,
-    titleOpacity,
-    titleY,
+    kurdishOpacity,
+    kurdishY,
+    arabicOpacity,
+    arabicY,
+    englishOpacity,
+    englishY,
   ]);
 
   const logoStyle = useAnimatedStyle(() => ({
@@ -74,9 +98,19 @@ export function AnimatedIntro({ onFinished }: AnimatedIntroProps) {
     transform: [{ scale: ringScale.value }],
   }));
 
-  const titleStyle = useAnimatedStyle(() => ({
-    opacity: titleOpacity.value,
-    transform: [{ translateY: titleY.value }],
+  const kurdishStyle = useAnimatedStyle(() => ({
+    opacity: kurdishOpacity.value,
+    transform: [{ translateY: kurdishY.value }],
+  }));
+
+  const arabicStyle = useAnimatedStyle(() => ({
+    opacity: arabicOpacity.value,
+    transform: [{ translateY: arabicY.value }],
+  }));
+
+  const englishStyle = useAnimatedStyle(() => ({
+    opacity: englishOpacity.value,
+    transform: [{ translateY: englishY.value }],
   }));
 
   const lineStyle = useAnimatedStyle(() => ({
@@ -106,16 +140,23 @@ export function AnimatedIntro({ onFinished }: AnimatedIntroProps) {
           resizeMode="contain"
           style={[styles.logo, logoStyle]}
         />
-        <Animated.View style={[styles.copy, titleStyle]}>
-          <Text style={styles.eyebrow}>ERBIL CHAMBER</Text>
-          <Text style={styles.title}>Business Hub</Text>
+        <View style={styles.copy}>
+          <Animated.Text style={[styles.title, styles.kurdishTitle, kurdishStyle]}>
+            ناوەندی بازرگانی هەولێر
+          </Animated.Text>
+          <Animated.Text style={[styles.title, styles.arabicTitle, arabicStyle]}>
+            مركز أعمال أربيل
+          </Animated.Text>
+          <Animated.Text style={[styles.title, styles.englishTitle, englishStyle]}>
+            Erbil Business Hub
+          </Animated.Text>
           <Animated.View style={[styles.goldLine, { backgroundColor: colors.gold }, lineStyle]} />
-        </Animated.View>
+        </View>
       </View>
 
       <Animated.View style={[styles.footer, footerStyle]}>
-        <Text style={styles.footerText}>Business  •  Networking  •  Growth</Text>
-        <Text style={styles.established}>EST. 1966  ·  KURDISTAN REGION</Text>
+        <Text style={styles.footerText}>ECCI  •  EST. 1966</Text>
+        <Text style={styles.established}>ERBIL CHAMBER OF COMMERCE &amp; INDUSTRY</Text>
       </Animated.View>
     </View>
   );
@@ -155,24 +196,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 26,
   },
-  eyebrow: {
-    color: 'rgba(255,255,255,0.64)',
-    fontSize: 11,
-    fontFamily: 'Inter_600SemiBold',
-    letterSpacing: 3,
-  },
   title: {
+    position: 'absolute',
+    width: 330,
     color: '#FFFFFF',
-    fontSize: 32,
+    fontSize: 27,
     lineHeight: 38,
+    textAlign: 'center',
+    top: 0,
+  },
+  kurdishTitle: {
+    fontSize: 25,
+    fontFamily: Platform.select({ android: 'sans-serif', ios: 'System', default: undefined }),
+    fontWeight: '600',
+    writingDirection: 'rtl',
+  },
+  arabicTitle: {
+    fontSize: 28,
+    fontFamily: Platform.select({ android: 'sans-serif', ios: 'System', default: undefined }),
+    fontWeight: '600',
+    writingDirection: 'rtl',
+  },
+  englishTitle: {
     fontFamily: 'Inter_700Bold',
-    letterSpacing: -0.7,
-    marginTop: 5,
   },
   goldLine: {
     height: 2,
     borderRadius: 2,
-    marginTop: 17,
+    marginTop: 68,
   },
   footer: {
     alignItems: 'center',
