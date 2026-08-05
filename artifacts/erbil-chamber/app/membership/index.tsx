@@ -4,7 +4,7 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { useRouter } from 'expo-router';
-import { CURRENT_MEMBER } from '@/data/mockData';
+import { useChamberMembers } from '@/lib/chamber-api';
 
 function QRPlaceholder({ value }: { value: string }) {
   const colors = useColors();
@@ -40,10 +40,30 @@ export default function MembershipScreen() {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const router = useRouter();
+  const { data: members = [], isLoading, isError, refetch } = useChamberMembers();
+  const member = members[0];
 
-  const expiryDate = new Date(CURRENT_MEMBER.expiryDate);
+  if (isLoading || isError || !member) {
+    return (
+      <View style={[styles.root, styles.loadingState, { backgroundColor: colors.background }]}>
+        <Text style={[styles.loadingText, { color: colors.foreground }]}>
+          {isLoading ? 'Loading membership...' : isError ? 'Could not load membership' : 'No membership found'}
+        </Text>
+        {isError && (
+          <TouchableOpacity onPress={() => refetch()}>
+            <Text style={{ color: colors.primary }}>Try again</Text>
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity onPress={() => router.back()}>
+          <Text style={{ color: colors.primary, fontFamily: 'Inter_500Medium' }}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const expiryDate = new Date(member.expiryDate);
   const daysLeft = Math.ceil((expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-  const memberSince = new Date(CURRENT_MEMBER.memberSince);
+  const memberSince = new Date(member.memberSince);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -82,19 +102,19 @@ export default function MembershipScreen() {
           {/* Member Info */}
           <View style={styles.memberInfo}>
             <View style={[styles.memberAvatar, { backgroundColor: colors.gold }]}>
-              <Text style={styles.memberAvatarText}>{CURRENT_MEMBER.avatar}</Text>
+              <Text style={styles.memberAvatarText}>{member.name.split(' ').map((word) => word[0]).join('').slice(0, 2).toUpperCase()}</Text>
             </View>
             <View style={styles.memberDetails}>
-              <Text style={styles.memberName}>{CURRENT_MEMBER.name}</Text>
-              <Text style={styles.memberCompany}>{CURRENT_MEMBER.company}</Text>
-              <Text style={styles.memberCategory}>{CURRENT_MEMBER.category}</Text>
+              <Text style={styles.memberName}>{member.name}</Text>
+              <Text style={styles.memberCompany}>{member.company}</Text>
+              <Text style={styles.memberCategory}>{member.category}</Text>
             </View>
           </View>
 
           {/* Membership Number */}
           <View style={[styles.memberNumRow, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
             <Text style={styles.memberNumLabel}>MEMBERSHIP NO.</Text>
-            <Text style={styles.memberNum}>{CURRENT_MEMBER.membershipNumber}</Text>
+            <Text style={styles.memberNum}>{member.membershipNumber}</Text>
           </View>
 
           {/* Card footer */}
@@ -136,7 +156,7 @@ export default function MembershipScreen() {
               <Text style={[styles.verifiedText, { color: colors.green }]}>Verified Member</Text>
             </View>
           </View>
-          <QRPlaceholder value={CURRENT_MEMBER.membershipNumber} />
+          <QRPlaceholder value={member.membershipNumber} />
         </View>
 
         {/* Expiry Warning */}
@@ -198,6 +218,8 @@ export default function MembershipScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  loadingState: { alignItems: 'center', justifyContent: 'center', gap: 12 },
+  loadingText: { fontSize: 16, fontFamily: 'Inter_600SemiBold' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

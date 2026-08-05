@@ -13,8 +13,8 @@ import { BusinessCard } from '@/components/BusinessCard';
 import { NewsCard } from '@/components/NewsCard';
 import { EventCard } from '@/components/EventCard';
 import { MarketPriceCard } from '@/components/MarketPriceCard';
-import { businesses, events, marketPrices, newsItems } from '@/data/mockData';
 import { useApp } from '@/context/AppContext';
+import { useChamberBusinesses, useChamberContent, useChamberEvents, useChamberInvestments } from '@/lib/chamber-api';
 
 const CATEGORIES = [
   { id: 'industry', label: 'Industry', icon: 'cog-outline' },
@@ -48,13 +48,18 @@ export default function HomeScreen() {
   const { t } = useApp();
   const [refreshing, setRefreshing] = React.useState(false);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const { data: businesses = [], refetch: refetchBusinesses } = useChamberBusinesses();
+  const { data: newsItems = [], refetch: refetchContent } = useChamberContent();
+  const { data: events = [], refetch: refetchEvents } = useChamberEvents();
+  const { data: investments = [], refetch: refetchInvestments } = useChamberInvestments();
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
-  const onRefresh = React.useCallback(() => {
+  const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1500);
-  }, []);
+    await Promise.all([refetchBusinesses(), refetchContent(), refetchEvents(), refetchInvestments()]);
+    setRefreshing(false);
+  }, [refetchBusinesses, refetchContent, refetchEvents, refetchInvestments]);
 
   const headerBg = scrollY.interpolate({
     inputRange: [0, 60],
@@ -237,7 +242,7 @@ export default function HomeScreen() {
             ]}
           >
             <View>
-              <Text style={styles.investTitle}>4 Active Opportunities</Text>
+              <Text style={styles.investTitle}>{investments.length} Active Opportunities</Text>
               <Text style={styles.investSub}>Government projects, land, factories & JVs</Text>
             </View>
             <Ionicons name="arrow-forward-circle" size={32} color="rgba(255,255,255,0.9)" />

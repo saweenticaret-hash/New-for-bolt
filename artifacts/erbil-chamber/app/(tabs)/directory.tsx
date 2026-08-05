@@ -6,8 +6,9 @@ import { Ionicons } from '@/components/Icon';
 import { SearchBar } from '@/components/SearchBar';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import { BusinessCard } from '@/components/BusinessCard';
-import { CATEGORIES, businesses } from '@/data/mockData';
+import { CATEGORIES } from '@/data/mockData';
 import type { Business } from '@/data/mockData';
+import { useChamberBusinesses } from '@/lib/chamber-api';
 
 const SORT_OPTIONS = ['Relevance', 'Rating', 'Name A–Z', 'Newest'];
 
@@ -20,6 +21,8 @@ export default function DirectoryScreen() {
   const [selectedCat, setSelectedCat] = useState('All');
   const [sortBy, setSortBy] = useState('Relevance');
   const [showSort, setShowSort] = useState(false);
+  const { data: liveBusinesses, isLoading, isError, refetch } = useChamberBusinesses();
+  const businesses = liveBusinesses ?? [];
 
   const filtered = useMemo(() => {
     let list = [...businesses];
@@ -105,9 +108,22 @@ export default function DirectoryScreen() {
         )}
       </View>
 
+      {isLoading ? (
+        <View style={styles.state}>
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Loading businesses...</Text>
+        </View>
+      ) : isError ? (
+        <View style={styles.state}>
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Could not load businesses</Text>
+          <TouchableOpacity onPress={() => refetch()}>
+            <Text style={[styles.clearFilter, { color: colors.primary }]}>Try again</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
       {/* List */}
       <FlatList
-        data={filtered}
+        data={isLoading || isError ? [] : filtered}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         contentContainerStyle={[
@@ -179,6 +195,7 @@ const styles = StyleSheet.create({
   clearFilter: { fontSize: 12, fontFamily: 'Inter_600SemiBold' },
   list: { paddingHorizontal: 16, paddingTop: 8 },
   empty: { alignItems: 'center', gap: 8, paddingTop: 60 },
+  state: { alignItems: 'center', gap: 10, paddingTop: 60 },
   emptyTitle: { fontSize: 17, fontFamily: 'Inter_600SemiBold' },
   emptyText: { fontSize: 14, fontFamily: 'Inter_400Regular', textAlign: 'center' },
 });

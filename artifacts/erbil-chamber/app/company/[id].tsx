@@ -6,8 +6,8 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { businesses } from '@/data/mockData';
 import { useApp } from '@/context/AppContext';
+import { useChamberBusiness } from '@/lib/chamber-api';
 import * as Haptics from 'expo-haptics';
 
 const TABS = ['About', 'Products', 'Services', 'Contact'];
@@ -25,13 +25,24 @@ export default function CompanyScreen() {
   const { isFavorite, toggleFavorite } = useApp();
   const [activeTab, setActiveTab] = useState('About');
 
-  const business = businesses.find((b) => b.id === id);
+  const { data: business, isLoading, isError, refetch } = useChamberBusiness(id);
 
-  if (!business) {
+  if (isLoading) {
+    return (
+      <View style={[styles.notFound, { backgroundColor: colors.background }]}>
+        <Text style={[styles.notFoundText, { color: colors.foreground }]}>Loading company...</Text>
+      </View>
+    );
+  }
+
+  if (!business || isError) {
     return (
       <View style={[styles.notFound, { backgroundColor: colors.background }]}>
         <Ionicons name="business-outline" size={48} color={colors.mutedForeground} />
-        <Text style={[styles.notFoundText, { color: colors.foreground }]}>Company not found</Text>
+        <Text style={[styles.notFoundText, { color: colors.foreground }]}>Company could not be loaded</Text>
+        <TouchableOpacity onPress={() => refetch()}>
+          <Text style={[styles.back, { color: colors.primary }]}>Try again</Text>
+        </TouchableOpacity>
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={[styles.back, { color: colors.primary }]}>Go Back</Text>
         </TouchableOpacity>

@@ -1,96 +1,97 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { mockApi, Business, Member, MarketPrice, ContentItem, BusinessRequest } from "./mock-api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, ChamberSettings } from "./api";
+import type { Business, BusinessRequest, ContentItem, MarketPrice, Member } from "./mock-api";
 
 export function useBusinesses() {
-  return useQuery({ queryKey: ["businesses"], queryFn: mockApi.getBusinesses });
+  return useQuery({ queryKey: ["businesses"], queryFn: api.getBusinesses, refetchOnWindowFocus: true });
 }
 export function useUpdateBusiness() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Business> }) => mockApi.updateBusiness(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["businesses"] })
+    mutationFn: ({ id, data }: { id: string; data: Partial<Business> }) => api.updateBusiness(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["businesses"] }),
   });
 }
 export function useAddBusiness() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: mockApi.addBusiness,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["businesses"] })
+    mutationFn: api.addBusiness,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["businesses"] }),
   });
 }
 export function useDeleteBusiness() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: mockApi.deleteBusiness,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["businesses"] })
+    mutationFn: api.deleteBusiness,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["businesses"] }),
   });
 }
 
 export function useMembers() {
-  return useQuery({ queryKey: ["members"], queryFn: mockApi.getMembers });
+  return useQuery({ queryKey: ["members"], queryFn: api.getMembers, refetchOnWindowFocus: true });
 }
 export function useUpdateMember() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Member> }) => mockApi.updateMember(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["members"] })
+    mutationFn: ({ id, data }: { id: string; data: Partial<Member> }) => api.updateMember(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["members"] }),
   });
 }
 
 export function useMarketPrices() {
-  return useQuery({ queryKey: ["marketPrices"], queryFn: mockApi.getMarketPrices });
+  return useQuery({ queryKey: ["marketPrices"], queryFn: api.getMarketPrices, refetchOnWindowFocus: true });
 }
 export function useUpdateMarketPrice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<MarketPrice> }) => mockApi.updateMarketPrice(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["marketPrices"] })
+    mutationFn: ({ id, data }: { id: string; data: Partial<MarketPrice> }) => api.updateMarketPrice(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marketPrices"] }),
   });
 }
 export function useAddMarketPrice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: mockApi.addMarketPrice,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["marketPrices"] })
+    mutationFn: api.addMarketPrice,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marketPrices"] }),
   });
 }
 
 export function useContent() {
-  return useQuery({ queryKey: ["content"], queryFn: mockApi.getContent });
+  return useQuery({ queryKey: ["content"], queryFn: api.getContent, refetchOnWindowFocus: true });
 }
 export function useUpdateContent() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<ContentItem> }) => mockApi.updateContent(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["content"] })
+    mutationFn: ({ id, data }: { id: string; data: Partial<ContentItem> }) => api.updateContent(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["content"] }),
   });
 }
 export function useAddContent() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: mockApi.addContent,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["content"] })
+    mutationFn: api.addContent,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["content"] }),
   });
 }
 
 export function useRequests() {
-  return useQuery({ queryKey: ["requests"], queryFn: mockApi.getRequests });
+  return useQuery({ queryKey: ["requests"], queryFn: api.getRequests, refetchOnWindowFocus: true });
 }
 export function useUpdateRequest() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<BusinessRequest> }) => mockApi.updateRequest(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["requests"] })
+    mutationFn: ({ id, data }: { id: string; data: Partial<BusinessRequest> }) => api.updateRequest(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["requests"] }),
   });
 }
 
 export function useSettings() {
-  return useQuery({ queryKey: ["settings"], queryFn: mockApi.getSettings });
+  return useQuery({ queryKey: ["settings"], queryFn: api.getSettings, refetchOnWindowFocus: true });
 }
 export function useUpdateSettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: mockApi.updateSettings,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["settings"] })
+    mutationFn: (data: ChamberSettings) => api.updateSettings(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["settings"] }),
   });
 }

@@ -6,8 +6,8 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { EventCard } from '@/components/EventCard';
-import { events } from '@/data/mockData';
 import type { EventItem } from '@/data/mockData';
+import { useChamberEvents } from '@/lib/chamber-api';
 import * as Haptics from 'expo-haptics';
 
 const FILTERS = ['All', 'Conference', 'Forum', 'Exhibition', 'Workshop', 'Fair'];
@@ -24,6 +24,7 @@ export default function EventsScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const [filter, setFilter] = useState('All');
   const [registeredIds, setRegisteredIds] = useState<Set<string>>(new Set());
+  const { data: events = [], isLoading, isError, refetch } = useChamberEvents();
 
   const filtered = filter === 'All'
     ? events
@@ -150,7 +151,7 @@ export default function EventsScreen() {
 
       {/* Events List */}
       <FlatList
-        data={filtered}
+        data={isLoading || isError ? [] : filtered}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
@@ -162,7 +163,14 @@ export default function EventsScreen() {
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons name="calendar-outline" size={48} color={colors.mutedForeground} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No events found</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+              {isLoading ? 'Loading events...' : isError ? 'Could not load events' : 'No events found'}
+            </Text>
+            {isError && (
+              <TouchableOpacity onPress={() => refetch()}>
+                <Text style={{ color: colors.primary }}>Try again</Text>
+              </TouchableOpacity>
+            )}
           </View>
         }
       />

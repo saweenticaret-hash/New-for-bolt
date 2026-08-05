@@ -4,8 +4,8 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { useRouter } from 'expo-router';
-import { investments } from '@/data/mockData';
 import type { Investment } from '@/data/mockData';
+import { useChamberInvestments } from '@/lib/chamber-api';
 import * as Haptics from 'expo-haptics';
 
 const TYPE_CONFIG: Record<string, { icon: string; color: string; label: string }> = {
@@ -85,6 +85,7 @@ export default function InvestmentsScreen() {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const router = useRouter();
+  const { data: investments = [], isLoading, isError, refetch } = useChamberInvestments();
 
   const totalValue = '$580M+';
 
@@ -119,7 +120,14 @@ export default function InvestmentsScreen() {
           </View>
         </View>
 
-        {investments.map((inv) => (
+        {isLoading || isError ? (
+          <View style={styles.state}>
+            <Text style={{ color: colors.foreground }}>
+              {isLoading ? 'Loading opportunities...' : 'Could not load opportunities'}
+            </Text>
+            {isError && <TouchableOpacity onPress={() => refetch()}><Text style={{ color: colors.primary }}>Try again</Text></TouchableOpacity>}
+          </View>
+        ) : investments.map((inv) => (
           <InvestmentCard key={inv.id} item={inv} />
         ))}
       </ScrollView>
@@ -139,6 +147,7 @@ const styles = StyleSheet.create({
   backBtn: { padding: 4 },
   title2: { fontSize: 20, fontFamily: 'Inter_700Bold' },
   scroll: { paddingHorizontal: 16, paddingTop: 8 },
+  state: { alignItems: 'center', gap: 8, paddingVertical: 32 },
   statsBanner: {
     flexDirection: 'row',
     borderRadius: 16,

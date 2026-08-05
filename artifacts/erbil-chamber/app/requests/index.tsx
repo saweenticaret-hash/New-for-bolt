@@ -4,8 +4,8 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { useRouter } from 'expo-router';
-import { businessRequests } from '@/data/mockData';
 import type { BusinessRequest } from '@/data/mockData';
+import { useChamberRequests } from '@/lib/chamber-api';
 import * as Haptics from 'expo-haptics';
 
 const TYPE_CONFIG: Record<string, { icon: string; color: string; label: string }> = {
@@ -96,6 +96,7 @@ export default function RequestsScreen() {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const router = useRouter();
+  const { data: businessRequests = [], isLoading, isError, refetch } = useChamberRequests();
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -118,12 +119,20 @@ export default function RequestsScreen() {
       </View>
 
       <FlatList
-        data={businessRequests}
+         data={isLoading || isError ? [] : businessRequests}
         renderItem={({ item }: { item: BusinessRequest }) => <RequestCard item={item} />}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.list, { paddingBottom: 40 }]}
         showsVerticalScrollIndicator={false}
         scrollEnabled={true}
+         ListEmptyComponent={
+           <View style={styles.empty}>
+             <Text style={{ color: colors.foreground }}>
+               {isLoading ? 'Loading requests...' : isError ? 'Could not load requests' : 'No requests found'}
+             </Text>
+             {isError && <TouchableOpacity onPress={() => refetch()}><Text style={{ color: colors.primary }}>Try again</Text></TouchableOpacity>}
+           </View>
+         }
       />
     </View>
   );
@@ -145,6 +154,7 @@ const styles = StyleSheet.create({
   },
   postBtnText: { color: '#fff', fontSize: 13, fontFamily: 'Inter_600SemiBold' },
   list: { paddingHorizontal: 16, paddingTop: 4 },
+  empty: { alignItems: 'center', gap: 8, paddingTop: 48 },
   card: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 12, gap: 10 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   typeIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

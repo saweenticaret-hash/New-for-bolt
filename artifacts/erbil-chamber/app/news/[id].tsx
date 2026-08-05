@@ -4,7 +4,7 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { newsItems } from '@/data/mockData';
+import { useChamberContent } from '@/lib/chamber-api';
 
 const CATEGORY_CONFIG: Record<string, { color: string; label: string }> = {
   news: { color: '#3B82F6', label: 'News' },
@@ -20,13 +20,21 @@ export default function NewsDetailScreen() {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const router = useRouter();
+  const { data: newsItems = [], isLoading, isError, refetch } = useChamberContent();
 
   const article = newsItems.find((n) => n.id === id);
 
-  if (!article) {
+  if (isLoading || isError || !article) {
     return (
       <View style={[styles.notFound, { backgroundColor: colors.background }]}>
-        <Text style={[styles.notFoundText, { color: colors.foreground }]}>Article not found</Text>
+        <Text style={[styles.notFoundText, { color: colors.foreground }]}>
+          {isLoading ? 'Loading article...' : isError ? 'Could not load article' : 'Article not found'}
+        </Text>
+        {isError && (
+          <TouchableOpacity onPress={() => refetch()}>
+            <Text style={[styles.back, { color: colors.primary }]}>Try again</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={[styles.back, { color: colors.primary }]}>Go Back</Text>
         </TouchableOpacity>

@@ -6,7 +6,7 @@ import { Ionicons } from '@/components/Icon';
 import { Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useApp } from '@/context/AppContext';
-import { CURRENT_MEMBER } from '@/data/mockData';
+import { useChamberMembers } from '@/lib/chamber-api';
 import * as Haptics from 'expo-haptics';
 
 const FEATURES = [
@@ -40,6 +40,8 @@ export default function MoreScreen() {
   const router = useRouter();
   const { language, setLanguage } = useApp();
   const [showEmergency, setShowEmergency] = React.useState(false);
+  const { data: members = [] } = useChamberMembers();
+  const member = members[0];
 
   const handleFeature = (route: string | null) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -59,11 +61,13 @@ export default function MoreScreen() {
       <View style={[styles.memberCard, { backgroundColor: colors.primary }]}>
         <View style={styles.memberLeft}>
           <View style={[styles.memberAvatar, { backgroundColor: colors.gold }]}>
-            <Text style={styles.memberAvatarText}>{CURRENT_MEMBER.avatar}</Text>
+            <Text style={styles.memberAvatarText}>
+              {member ? member.name.split(' ').map((word) => word[0]).join('').slice(0, 2).toUpperCase() : '--'}
+            </Text>
           </View>
           <View style={styles.memberInfo}>
-            <Text style={styles.memberName}>{CURRENT_MEMBER.name}</Text>
-            <Text style={styles.memberCompany}>{CURRENT_MEMBER.company}</Text>
+            <Text style={styles.memberName}>{member?.name ?? 'Loading membership...'}</Text>
+            <Text style={styles.memberCompany}>{member?.company ?? ''}</Text>
             <View style={[styles.memberBadge, { backgroundColor: colors.gold }]}>
               <Ionicons name="star" size={10} color="#fff" />
               <Text style={styles.memberBadgeText}>PREMIUM MEMBER</Text>

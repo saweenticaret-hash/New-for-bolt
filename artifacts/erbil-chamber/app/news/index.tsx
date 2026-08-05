@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { useRouter } from 'expo-router';
 import { NewsCard } from '@/components/NewsCard';
-import { newsItems } from '@/data/mockData';
 import type { NewsItem } from '@/data/mockData';
+import { useChamberContent } from '@/lib/chamber-api';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -23,10 +23,11 @@ export default function NewsScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const router = useRouter();
   const [filter, setFilter] = useState('all');
+  const { data: liveNews = [], isLoading, isError, refetch } = useChamberContent();
 
   const filtered = filter === 'all'
-    ? newsItems
-    : newsItems.filter((n) => n.category === filter);
+    ? liveNews
+    : liveNews.filter((n) => n.category === filter);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -57,7 +58,7 @@ export default function NewsScreen() {
         />
       </View>
       <FlatList
-        data={filtered}
+         data={isLoading || isError ? [] : filtered}
         renderItem={({ item }: { item: NewsItem }) => <NewsCard item={item} />}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.list, { paddingBottom: 40 }]}
@@ -66,7 +67,14 @@ export default function NewsScreen() {
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons name="newspaper-outline" size={48} color={colors.mutedForeground} />
-            <Text style={[styles.emptyText, { color: colors.foreground }]}>No articles found</Text>
+             <Text style={[styles.emptyText, { color: colors.foreground }]}>
+               {isLoading ? 'Loading articles...' : isError ? 'Could not load articles' : 'No articles found'}
+             </Text>
+             {isError && (
+               <TouchableOpacity onPress={() => refetch()}>
+                 <Text style={{ color: colors.primary }}>Try again</Text>
+               </TouchableOpacity>
+             )}
           </View>
         }
       />

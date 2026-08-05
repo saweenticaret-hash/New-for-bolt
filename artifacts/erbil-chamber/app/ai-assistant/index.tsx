@@ -6,7 +6,8 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { useRouter } from 'expo-router';
-import { businesses, events, investments, newsItems } from '@/data/mockData';
+import type { Business, EventItem, Investment } from '@/data/mockData';
+import { useChamberBusinesses, useChamberEvents, useChamberInvestments } from '@/lib/chamber-api';
 import * as Haptics from 'expo-haptics';
 
 interface Message {
@@ -35,7 +36,12 @@ const SUGGESTED_QUERIES = [
   'Investment opportunities',
 ];
 
-function smartSearch(query: string): { answer: string; results: SearchResult[] } {
+function smartSearch(
+  query: string,
+  businesses: Business[],
+  events: EventItem[],
+  investments: Investment[],
+): { answer: string; results: SearchResult[] } {
   const q = query.toLowerCase();
   const results: SearchResult[] = [];
 
@@ -162,6 +168,9 @@ export default function AIAssistantScreen() {
   const bottomPad = Platform.OS === 'web' ? 34 : insets.bottom;
   const router = useRouter();
   const flatListRef = useRef<FlatList>(null);
+  const { data: businesses = [] } = useChamberBusinesses();
+  const { data: events = [] } = useChamberEvents();
+  const { data: investments = [] } = useChamberInvestments();
   const [query, setQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -191,7 +200,7 @@ export default function AIAssistantScreen() {
     setIsTyping(true);
 
     setTimeout(() => {
-      const { answer, results } = smartSearch(msgText);
+      const { answer, results } = smartSearch(msgText, businesses, events, investments);
       const aiMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',

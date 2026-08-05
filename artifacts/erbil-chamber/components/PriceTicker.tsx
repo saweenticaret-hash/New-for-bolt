@@ -1,22 +1,18 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { Animated, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { Ionicons } from '@/components/Icon';
-import { marketPrices } from '@/data/mockData';
-
-const TICKER_ITEMS = [
-  { label: 'Gold 24K', price: '$1,950', change: +0.63 },
-  { label: 'USD/IQD', price: '1,310', change: -0.15 },
-  { label: 'Brent', price: '$82.45', change: -1.02 },
-  { label: 'EUR/IQD', price: '1,432', change: +0.39 },
-  { label: 'Steel', price: '850K IQD', change: +1.80 },
-  { label: 'GBP/IQD', price: '1,645', change: +0.50 },
-];
+import { useChamberMarketPrices } from '@/lib/chamber-api';
 
 export function PriceTicker() {
   const colors = useColors();
   const scrollRef = useRef<ScrollView>(null);
-  const scrollX = useRef(0);
+  const { data: prices = [] } = useChamberMarketPrices();
+  const tickerItems = prices.map((item) => ({
+    label: item.name,
+    price: `${item.price.toLocaleString()} ${item.currency}`,
+    change: item.changePercent,
+  }));
 
   return (
     <View style={[styles.container, { backgroundColor: colors.navy }]}>
@@ -30,7 +26,7 @@ export function PriceTicker() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
       >
-        {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
+        {[...tickerItems, ...tickerItems].map((item, i) => (
           <View key={i} style={styles.item}>
             <Text style={[styles.label, { color: 'rgba(255,255,255,0.7)' }]}>{item.label}</Text>
             <Text style={[styles.price, { color: '#FFFFFF' }]}>{item.price}</Text>

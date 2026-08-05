@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@/components/Icon';
 import { MarketPriceCard } from '@/components/MarketPriceCard';
 import { SectionHeader } from '@/components/SectionHeader';
-import { marketPrices } from '@/data/mockData';
+import { useChamberMarketPrices } from '@/lib/chamber-api';
 
 const CATEGORIES = [
   { key: 'all', label: 'All', icon: 'grid-outline' },
@@ -24,18 +24,21 @@ export default function MarketScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const [selectedCat, setSelectedCat] = useState<CatKey>('all');
   const [refreshing, setRefreshing] = useState(false);
+  const { data: livePrices, isLoading, isError, refetch } = useChamberMarketPrices();
+  const prices = livePrices ?? [];
 
   const now = new Date();
   const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
   const filtered = selectedCat === 'all'
-    ? marketPrices
-    : marketPrices.filter((p) => p.category === selectedCat);
+    ? prices
+    : prices.filter((p) => p.category === selectedCat);
 
-  const onRefresh = () => {
+  const onRefresh = async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1500);
+    await refetch();
+    setRefreshing(false);
   };
 
   const positiveCount = filtered.filter((p) => p.change > 0).length;
@@ -116,15 +119,24 @@ export default function MarketScreen() {
         </ScrollView>
       </View>
 
+      {isLoading || isError ? (
+        <View style={styles.state}>
+          <Text style={[styles.stateText, { color: colors.foreground }]}>
+            {isLoading ? 'Loading market prices...' : 'Could not load market prices'}
+          </Text>
+          {isError && <TouchableOpacity onPress={() => refetch()}><Text style={{ color: colors.primary }}>Try again</Text></TouchableOpacity>}
+        </View>
+      ) : null}
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.list, { paddingBottom: Platform.OS === 'web' ? 84 + 34 : 100 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
-        {selectedCat === 'all' ? (
+        {!isLoading && !isError && selectedCat === 'all' ? (
           <>
             {(['gold', 'currency', 'oil', 'fuel', 'commodity'] as const).map((cat) => {
-              const items = marketPrices.filter((p) => p.category === cat);
+              const items = prices.filter((p) => p.category === cat);
               const catInfo = CATEGORIES.find((c) => c.key === cat)!;
               return (
                 <View key={cat} style={styles.section}>
@@ -136,13 +148,13 @@ export default function MarketScreen() {
               );
             })}
           </>
-        ) : (
+        ) : !isLoading && !isError ? (
           <View style={styles.section}>
             {filtered.map((item) => (
               <MarketPriceCard key={item.id} item={item} />
             ))}
           </View>
-        )}
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -220,4 +232,6 @@ const styles = StyleSheet.create({
   },
   list: { paddingHorizontal: 16, paddingTop: 8 },
   section: { marginBottom: 16 },
+  state: { alignItems: 'center', gap: 8, paddingVertical: 32 },
+  stateText: { fontSize: 14, fontFamily: 'Inter_500Medium' },
 });

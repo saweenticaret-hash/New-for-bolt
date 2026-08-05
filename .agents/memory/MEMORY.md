@@ -2,3 +2,4 @@
 - [Expo Android tab icons](expo-android-tabs.md) — use local SVG icons on Android/Expo Go; icon fonts can render as empty containers.
 - [Animated splash handoff](animated-splash-handoff.md) — keep the native splash static and centered, then animate the branded intro in-app.
 - [Rudaw launch languages](rudaw-launch-languages.md) — use local Rudaw fonts and keep Kurdish, Arabic, and English visible together.
+- [Shared data schema refresh](shared-data-schema-refresh.md) — rebuild shared declarations and restart the API after database schema changes.
