@@ -4,6 +4,24 @@ import { useBusinesses, useUpdateBusiness, useDeleteBusiness, useAddBusiness } f
 import { Search, Plus, Filter, MoreVertical, CheckCircle2, ShieldAlert } from "lucide-react";
 import { Business } from "@/lib/mock-api";
 
+const BUSINESS_SECTORS = [
+  "Agriculture",
+  "Construction",
+  "Education",
+  "Energy",
+  "Finance & Banking",
+  "Food & Beverage",
+  "Healthcare",
+  "Import & Export",
+  "Manufacturing",
+  "Real Estate",
+  "Retail",
+  "Technology",
+  "Tourism & Hospitality",
+  "Transport & Logistics",
+  "Professional Services",
+];
+
 export default function Businesses() {
   const { data: businesses, isLoading } = useBusinesses();
   const updateBusiness = useUpdateBusiness();
@@ -92,13 +110,28 @@ export default function Businesses() {
                 placeholder="Business name"
                 className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
               />
-              <input
-                required
-                value={newBusiness.category}
-                onChange={(e) => setNewBusiness({ ...newBusiness, category: e.target.value })}
-                placeholder="Sector or category"
-                className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-              />
+              <fieldset className="rounded-md border border-input bg-card p-3 md:col-span-1">
+                <legend className="px-1 text-sm font-medium">Sector or category</legend>
+                <p className="mb-2 text-xs text-muted-foreground">Select one sector from the list.</p>
+                <div className="grid max-h-40 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 md:grid-cols-1">
+                  {BUSINESS_SECTORS.map((sector) => (
+                    <label key={sector} className="flex cursor-pointer items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={newBusiness.category === sector}
+                        onChange={() =>
+                          setNewBusiness({
+                            ...newBusiness,
+                            category: newBusiness.category === sector ? "" : sector,
+                          })
+                        }
+                        className="h-4 w-4 rounded border-input accent-primary"
+                      />
+                      <span>{sector}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <input
                 required
                 value={newBusiness.city}
