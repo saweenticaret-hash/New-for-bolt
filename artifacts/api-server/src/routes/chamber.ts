@@ -32,6 +32,8 @@ const businessInput = z.object({
   whatsapp: z.string().optional(),
   email: z.string().optional(),
   website: z.string().nullable().optional(),
+  employees: z.coerce.number().int().min(0).optional(),
+  yearsExperience: z.coerce.number().int().min(0).optional(),
   products: z.array(z.string()).optional(),
   services: z.array(z.string()).optional(),
   rating: z.coerce.number().optional(),

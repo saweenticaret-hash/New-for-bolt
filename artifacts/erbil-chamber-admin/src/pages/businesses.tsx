@@ -22,6 +22,24 @@ const BUSINESS_SECTORS = [
   "Professional Services",
 ];
 
+const emptyNewBusiness = {
+  name: "",
+  nameAr: "",
+  nameKu: "",
+  category: "",
+  city: "",
+  owner: "",
+  description: "",
+  address: "",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  website: "",
+  workingHours: "",
+  employees: "",
+  yearsExperience: "",
+};
+
 export default function Businesses() {
   const { data: businesses, isLoading } = useBusinesses();
   const updateBusiness = useUpdateBusiness();
@@ -31,7 +49,7 @@ export default function Businesses() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [isAdding, setIsAdding] = useState(false);
-  const [newBusiness, setNewBusiness] = useState({ name: "", category: "", city: "" });
+  const [newBusiness, setNewBusiness] = useState(emptyNewBusiness);
   
   const filtered = businesses?.filter(b => {
     if (search && !b.name.toLowerCase().includes(search.toLowerCase())) return false;
@@ -51,10 +69,18 @@ export default function Businesses() {
     event.preventDefault();
     if (!newBusiness.name.trim() || !newBusiness.category.trim() || !newBusiness.city.trim()) return;
     addBusiness.mutate(
-      { ...newBusiness, status: "pending", verified: false, rating: 0 },
+      {
+        ...newBusiness,
+        employees: newBusiness.employees ? Number(newBusiness.employees) : 0,
+        yearsExperience: newBusiness.yearsExperience ? Number(newBusiness.yearsExperience) : 0,
+        website: newBusiness.website.trim() || null,
+        status: "pending",
+        verified: false,
+        rating: 0,
+      },
       {
         onSuccess: () => {
-          setNewBusiness({ name: "", category: "", city: "" });
+          setNewBusiness(emptyNewBusiness);
           setIsAdding(false);
         },
       },
@@ -139,6 +165,82 @@ export default function Businesses() {
                 placeholder="City"
                 className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
               />
+            </div>
+            <div className="mt-4 border-t border-primary/10 pt-4">
+              <p className="mb-3 text-sm font-medium">Business information</p>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <input
+                  value={newBusiness.owner}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, owner: e.target.value })}
+                  placeholder="Owner or managing director"
+                  className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                <input
+                  value={newBusiness.workingHours}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, workingHours: e.target.value })}
+                  placeholder="Working hours (e.g. Sat–Thu: 08:00–17:00)"
+                  className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                <input
+                  value={newBusiness.address}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, address: e.target.value })}
+                  placeholder="Full business address"
+                  className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                <input
+                  value={newBusiness.phone}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, phone: e.target.value })}
+                  placeholder="Phone number"
+                  type="tel"
+                  className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                <input
+                  value={newBusiness.whatsapp}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, whatsapp: e.target.value })}
+                  placeholder="WhatsApp number"
+                  type="tel"
+                  className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                <input
+                  value={newBusiness.email}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, email: e.target.value })}
+                  placeholder="Business email"
+                  type="email"
+                  className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                <input
+                  value={newBusiness.website}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, website: e.target.value })}
+                  placeholder="Website"
+                  type="url"
+                  className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    value={newBusiness.employees}
+                    onChange={(e) => setNewBusiness({ ...newBusiness, employees: e.target.value })}
+                    placeholder="Employees"
+                    type="number"
+                    min="0"
+                    className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                  <input
+                    value={newBusiness.yearsExperience}
+                    onChange={(e) => setNewBusiness({ ...newBusiness, yearsExperience: e.target.value })}
+                    placeholder="Years active"
+                    type="number"
+                    min="0"
+                    className="h-10 rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+                <textarea
+                  value={newBusiness.description}
+                  onChange={(e) => setNewBusiness({ ...newBusiness, description: e.target.value })}
+                  placeholder="Short business description"
+                  rows={3}
+                  className="rounded-md border border-input bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring md:col-span-2"
+                />
+              </div>
             </div>
             <div className="mt-4 flex justify-end">
               <button
