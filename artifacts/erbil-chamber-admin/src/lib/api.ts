@@ -35,6 +35,8 @@ export const api = {
     request<Member>(`/members/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
 
   getMarketPrices: () => request<MarketPrice[]>("/market-prices"),
+  refreshMarketPrices: () =>
+    request<{ updated: number; providers: string[]; refreshedAt: string }>("/market-prices/refresh", { method: "POST" }),
   updateMarketPrice: (id: string, data: Partial<MarketPrice>) =>
     request<MarketPrice>(`/market-prices/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   addMarketPrice: (data: Omit<MarketPrice, "id" | "updated">) =>

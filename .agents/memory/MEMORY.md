@@ -4,3 +4,4 @@
 - [Rudaw launch languages](rudaw-launch-languages.md) — use local Rudaw fonts and keep Kurdish, Arabic, and English visible together.
 - [Shared data schema refresh](shared-data-schema-refresh.md) — rebuild shared declarations and restart the API after database schema changes.
 - [Admin Vite build environment](admin-vite-build-env.md) — manual Admin builds need both PORT and BASE_PATH; the managed workflow supplies them.
+- [Live market data](live-market-data.md) — server-side AURUM and ExchangeRate-API refresh selected prices into PostgreSQL on a 30-minute schedule.

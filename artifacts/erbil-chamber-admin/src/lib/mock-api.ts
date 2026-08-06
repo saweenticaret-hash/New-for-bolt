@@ -44,6 +44,7 @@ export const MarketPriceSchema = z.object({
   value: z.number(),
   unit: z.string(),
   change: z.number(), // percentage
+  changePercent: z.number().optional(),
   updated: z.string(),
 });
 export type MarketPrice = z.infer<typeof MarketPriceSchema>;

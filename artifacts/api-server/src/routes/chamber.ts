@@ -13,6 +13,7 @@ import {
   requestsTable,
   settingsTable,
 } from "@workspace/db";
+import { refreshMarketPrices } from "../services/market-sync";
 
 const router: IRouter = Router();
 
@@ -176,6 +177,17 @@ router.delete("/businesses/:id", async (req, res): Promise<void> => {
 router.get("/market-prices", async (_req, res): Promise<void> => {
   const rows = await db.select().from(marketPricesTable).orderBy(marketPricesTable.category, marketPricesTable.name);
   res.json(rows.map(serializeMarket));
+});
+
+router.post("/market-prices/refresh", async (_req, res): Promise<void> => {
+  try {
+    res.json(await refreshMarketPrices());
+  } catch (error) {
+    res.status(502).json({
+      error: "Live market providers are temporarily unavailable",
+      detail: error instanceof Error ? error.message : "Unknown provider error",
+    });
+  }
 });
 
 router.post("/market-prices", async (req, res): Promise<void> => {

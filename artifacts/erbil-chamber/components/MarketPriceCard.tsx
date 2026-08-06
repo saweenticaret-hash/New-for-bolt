@@ -15,10 +15,18 @@ function formatPrice(price: number, currency: string): string {
   return `${price.toFixed(2)} ${currency}`;
 }
 
+function formatUpdated(value: string): string {
+  const isoTimestamp = value.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/)?.[0];
+  const timestamp = Date.parse(isoTimestamp ?? value);
+  if (Number.isNaN(timestamp)) return value;
+  return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
 export function MarketPriceCard({ item, compact = false }: Props) {
   const colors = useColors();
-  const isUp = item.change > 0;
-  const isFlat = item.change === 0;
+  const percentageChange = item.changePercent;
+  const isUp = percentageChange > 0;
+  const isFlat = percentageChange === 0;
   const changeColor = isFlat ? colors.mutedForeground : isUp ? colors.green : colors.red;
   const changeIcon = isFlat ? 'remove' : isUp ? 'trending-up' : 'trending-down';
 
@@ -47,10 +55,10 @@ export function MarketPriceCard({ item, compact = false }: Props) {
         <View style={[styles.changeBadge, { backgroundColor: isFlat ? colors.muted : isUp ? '#D1FAE5' : '#FEE2E2' }]}>
           <Ionicons name={changeIcon as any} size={10} color={changeColor} />
           <Text style={[styles.changeText, { color: changeColor }]}>
-            {isFlat ? '0.00' : `${isUp ? '+' : ''}${item.changePercent.toFixed(2)}`}%
+            {isUp ? '+' : ''}{percentageChange.toFixed(2)}%
           </Text>
         </View>
-        <Text style={[styles.time, { color: colors.mutedForeground }]}>{item.updatedAt}</Text>
+        <Text style={[styles.time, { color: colors.mutedForeground }]}>{formatUpdated(item.updatedAt)}</Text>
       </View>
     </View>
   );

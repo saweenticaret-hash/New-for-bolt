@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/app-layout";
-import { useMarketPrices, useUpdateMarketPrice, useAddMarketPrice } from "@/lib/hooks";
+import { useMarketPrices, useRefreshMarketPrices, useUpdateMarketPrice, useAddMarketPrice } from "@/lib/hooks";
 import { Plus, TrendingUp, TrendingDown, RefreshCcw } from "lucide-react";
 import { MarketPrice } from "@/lib/mock-api";
 
+function formatUpdated(value: string): string {
+  const isoTimestamp = value.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/)?.[0];
+  const timestamp = Date.parse(isoTimestamp ?? value);
+  if (Number.isNaN(timestamp)) return value;
+  return new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
 export default function MarketPrices() {
   const { data: prices, isLoading } = useMarketPrices();
+  const refreshPrices = useRefreshMarketPrices();
   const updatePrice = useUpdateMarketPrice();
   const addPrice = useAddMarketPrice();
   
@@ -44,71 +52,84 @@ export default function MarketPrices() {
             <h2 className="text-lg font-semibold">Market Watch Editor</h2>
             <p className="text-sm text-muted-foreground">Update the live rates shown on the mobile app.</p>
           </div>
-          <button 
-            onClick={() => setIsAdding(true)}
-            className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
-          >
-            <Plus className="h-4 w-4" />
-            Add Ticker
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => refreshPrices.mutate()}
+              disabled={refreshPrices.isPending}
+              className="flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-60"
+            >
+              <RefreshCcw className={`h-4 w-4 ${refreshPrices.isPending ? "animate-spin" : ""}`} />
+              {refreshPrices.isPending ? "Syncing..." : "Sync Live Prices"}
+            </button>
+            <button
+              onClick={() => setIsAdding(true)}
+              className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+            >
+              <Plus className="h-4 w-4" />
+              Add Ticker
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {isLoading ? (
             <div className="col-span-full py-12 text-center text-muted-foreground">Loading prices...</div>
           ) : (
-            prices?.map(p => (
-              <div key={p.id} className="rounded-xl border bg-card p-6 shadow-sm flex flex-col relative group">
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="font-semibold text-foreground">{p.label}</h3>
-                  <div className={`flex items-center text-xs font-bold px-2 py-1 rounded ${
-                    p.change > 0 ? "text-green-700 bg-green-50" : 
-                    p.change < 0 ? "text-red-700 bg-red-50" : 
-                    "text-muted-foreground bg-muted"
-                  }`}>
-                    {p.change > 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : 
-                     p.change < 0 ? <TrendingDown className="w-3 h-3 mr-1" /> : 
-                     <span className="w-3 h-3 mr-1 inline-block text-center leading-none">-</span>}
-                    {Math.abs(p.change)}%
-                  </div>
-                </div>
-
-                {editingId === p.id ? (
-                  <div className="flex items-center gap-2 mt-auto">
-                    <input 
-                      type="number" 
-                      value={editValue}
-                      onChange={e => setEditValue(Number(e.target.value))}
-                      className="w-full h-9 rounded-md border border-input px-3 text-sm focus:ring-1 focus:ring-ring"
-                      autoFocus
-                    />
-                    <button 
-                      onClick={() => handleSave(p.id, p.value)}
-                      className="h-9 px-3 bg-primary text-primary-foreground text-sm rounded-md font-medium"
-                    >
-                      Save
-                    </button>
-                  </div>
-                ) : (
-                  <div className="mt-auto flex justify-between items-end">
-                    <div>
-                      <div className="text-3xl font-bold font-mono tracking-tight text-foreground">
-                        {p.value.toLocaleString()}
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-1">
-                        {p.unit} &middot; Updated {new Date(p.updated).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-                      </div>
+            prices?.map(p => {
+              const percentageChange = p.changePercent ?? p.change;
+              return (
+                <div key={p.id} className="rounded-xl border bg-card p-6 shadow-sm flex flex-col relative group">
+                  <div className="flex justify-between items-start mb-4">
+                    <h3 className="font-semibold text-foreground">{p.label}</h3>
+                    <div className={`flex items-center text-xs font-bold px-2 py-1 rounded ${
+                      percentageChange > 0 ? "text-green-700 bg-green-50" :
+                      percentageChange < 0 ? "text-red-700 bg-red-50" :
+                      "text-muted-foreground bg-muted"
+                    }`}>
+                      {percentageChange > 0 ? <TrendingUp className="w-3 h-3 mr-1" /> :
+                       percentageChange < 0 ? <TrendingDown className="w-3 h-3 mr-1" /> :
+                       <span className="w-3 h-3 mr-1 inline-block text-center leading-none">-</span>}
+                      {Math.abs(percentageChange).toFixed(2)}%
                     </div>
-                    <button 
-                      onClick={() => { setEditingId(p.id); setEditValue(p.value); }}
-                      className="p-2 text-muted-foreground hover:text-primary bg-muted/50 hover:bg-muted rounded-md transition-colors opacity-0 group-hover:opacity-100"
-                    >
-                      <RefreshCcw className="h-4 w-4" />
-                    </button>
                   </div>
-                )}
-              </div>
-            ))
+
+                  {editingId === p.id ? (
+                    <div className="flex items-center gap-2 mt-auto">
+                      <input
+                        type="number"
+                        value={editValue}
+                        onChange={e => setEditValue(Number(e.target.value))}
+                        className="w-full h-9 rounded-md border border-input px-3 text-sm focus:ring-1 focus:ring-ring"
+                        autoFocus
+                      />
+                      <button
+                        onClick={() => handleSave(p.id, p.value)}
+                        className="h-9 px-3 bg-primary text-primary-foreground text-sm rounded-md font-medium"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-auto flex justify-between items-end">
+                      <div>
+                        <div className="text-3xl font-bold font-mono tracking-tight text-foreground">
+                          {p.value.toLocaleString()}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {p.unit} &middot; Updated {formatUpdated(p.updated)}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => { setEditingId(p.id); setEditValue(p.value); }}
+                        className="p-2 text-muted-foreground hover:text-primary bg-muted/50 hover:bg-muted rounded-md transition-colors opacity-0 group-hover:opacity-100"
+                      >
+                        <RefreshCcw className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })
           )}
 
           {isAdding && (

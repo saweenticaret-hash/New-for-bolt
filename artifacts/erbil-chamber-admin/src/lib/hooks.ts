@@ -41,6 +41,13 @@ export function useUpdateMember() {
 export function useMarketPrices() {
   return useQuery({ queryKey: ["marketPrices"], queryFn: api.getMarketPrices, refetchOnWindowFocus: true });
 }
+export function useRefreshMarketPrices() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.refreshMarketPrices,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marketPrices"] }),
+  });
+}
 export function useUpdateMarketPrice() {
   const qc = useQueryClient();
   return useMutation({

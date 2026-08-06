@@ -41,8 +41,8 @@ export default function MarketScreen() {
     setRefreshing(false);
   };
 
-  const positiveCount = filtered.filter((p) => p.change > 0).length;
-  const negativeCount = filtered.filter((p) => p.change < 0).length;
+  const positiveCount = filtered.filter((p) => p.changePercent > 0).length;
+  const negativeCount = filtered.filter((p) => p.changePercent < 0).length;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
