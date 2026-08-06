@@ -3,3 +3,4 @@
 - [Animated splash handoff](animated-splash-handoff.md) — keep the native splash static and centered, then animate the branded intro in-app.
 - [Rudaw launch languages](rudaw-launch-languages.md) — use local Rudaw fonts and keep Kurdish, Arabic, and English visible together.
 - [Shared data schema refresh](shared-data-schema-refresh.md) — rebuild shared declarations and restart the API after database schema changes.
+- [Admin Vite build environment](admin-vite-build-env.md) — manual Admin builds need both PORT and BASE_PATH; the managed workflow supplies them.
